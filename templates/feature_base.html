@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ page_title }} | Preravi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='preravi-ui-2') }}">
+    {% if current_user.is_authenticated %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboards.css', v='preravi-ui-2') }}">
+    {% endif %}
+</head>
+<body class="portal-page{% if current_user.is_authenticated %} dashboard-page{% endif %}">
+    {% if current_user.is_authenticated %}
+    <div class="dashboard-layout">
+        {% include "dashboard_sidebar.html" %}
+        <div class="dashboard-main">
+            {% set dashboard_heading = page_title %}
+            {% include "dashboard_topbar.html" %}
+            <main class="portal-main">
+                <section class="portal-hero">
+                    <div>
+                        <p class="eyebrow">Preravi feature center</p>
+                        <h1>{{ page_title }}</h1>
+                        <p>{{ page_description }}</p>
+                    </div>
+                    <a class="primary-button" href="/features">All Features</a>
+                </section>
+                {% block feature_content %}{% endblock %}
+            </main>
+        </div>
+    </div>
+    {% else %}
+    <header class="portal-header">
+        <a class="brand" href="/home"><span class="brand-mark">P</span><span>Preravi</span></a>
+        <details class="portal-menu">
+            <summary>Menu <span aria-hidden="true">☰</span></summary>
+            <nav class="portal-nav" aria-label="Feature pages">
+                <a href="/login">Sign in</a>
+                <a href="/home">Home</a><a href="/features">All Features</a>
+                <a href="/planner">AI Planner</a><a href="/concerts">Concerts</a>
+            </nav>
+        </details>
+        <a class="employee-login-button" href="/login">Sign in</a>
+    </header>
+    <main class="portal-main">
+        <section class="portal-hero">
+            <div>
+                <p class="eyebrow">Preravi feature center</p>
+                <h1>{{ page_title }}</h1>
+                <p>{{ page_description }}</p>
+            </div>
+            <a class="primary-button" href="/features">All Features</a>
+        </section>
+        {{ self.feature_content() }}
+    </main>
+    {% endif %}
+    <div id="toast" role="status"></div>
+    <script src="{{ url_for('static', filename='features.js', v='preravi-ui-2') }}"></script>
+    {% if current_user.is_authenticated %}
+    <script>
+        (function () {
+            const d = document.getElementById("dashboard-date");
+            if (d) d.textContent = new Intl.DateTimeFormat("en-IN", { weekday: "long", day: "numeric", month: "long", year: "numeric" }).format(new Date());
+            const sidebar = document.getElementById("dashboard-sidebar");
+            const backdrop = document.getElementById("sidebar-backdrop");
+            const toggle = document.getElementById("dashboard-menu-toggle");
+            const openMenu = () => {
+                if (!sidebar) return;
+                const isOpen = sidebar.classList.toggle("is-open");
+                if (backdrop) backdrop.hidden = !isOpen;
+                if (toggle) toggle.setAttribute("aria-expanded", String(isOpen));
+            };
+            toggle?.addEventListener("click", openMenu);
+            document.querySelector('[data-mobile-menu="true"]')?.addEventListener("click", openMenu);
+            backdrop?.addEventListener("click", () => {
+                sidebar?.classList.remove("is-open");
+                if (backdrop) backdrop.hidden = true;
+                toggle?.setAttribute("aria-expanded", "false");
+            });
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>

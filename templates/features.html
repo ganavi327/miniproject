@@ -1,0 +1,61 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Explore Preravi Features" %}
+{% set page_description = "Each part of event planning, concert booking and management has its own focused page." %}
+{% block feature_content %}
+<section class="portal-section feature-directory" aria-label="Feature pages">
+    <a class="feature-tile" href="/planner">
+        <span class="feature-tile-icon">✦</span>
+        <h2>Event Planner</h2>
+        <p>Budget estimates, decoration themes, vendor ideas and planning timeline.</p>
+        <span class="feature-tile-link">Open planner →</span>
+    </a>
+    <a class="feature-tile" href="/concerts">
+        <span class="feature-tile-icon">♫</span>
+        <h2>Concerts & Tickets</h2>
+        <p>Artist profiles, concert times, ticket categories, seats, waitlist and QR passes.</p>
+        <span class="feature-tile-link">Explore concerts →</span>
+    </a>
+    <a class="feature-tile" href="/guests">
+        <span class="feature-tile-icon">♧</span>
+        <h2>Guests & Checklist</h2>
+        <p>Manage guest details, RSVP status and event preparation tasks.</p>
+        <span class="feature-tile-link">Manage guests →</span>
+    </a>
+    <a class="feature-tile" href="/menu">
+        <span class="feature-tile-icon">⌂</span>
+        <h2>Menu Planner</h2>
+        <p>Choose and save food and catering ideas for an event.</p>
+        <span class="feature-tile-link">Plan a menu →</span>
+    </a>
+    <a class="feature-tile" href="/invitations">
+        <span class="feature-tile-icon">✉</span>
+        <h2>Digital Invitations</h2>
+        <p>Create an invitation preview and open share drafts in your apps.</p>
+        <span class="feature-tile-link">Create invitation →</span>
+    </a>
+    <a class="feature-tile" href="/feedback">
+        <span class="feature-tile-icon">★</span>
+        <h2>Feedback & Sentiment</h2>
+        <p>Save event or concert reviews and view the sample sentiment result.</p>
+        <span class="feature-tile-link">View feedback →</span>
+    </a>
+    <a class="feature-tile" href="/admin">
+        <span class="feature-tile-icon">▦</span>
+        <h2>Admin Dashboard</h2>
+        <p>Manage catalogues and demo accounts, and view booking analytics.</p>
+        <span class="feature-tile-link">Open administration →</span>
+    </a>
+    <a class="feature-tile" href="/customer-login">
+        <span class="feature-tile-icon">◉</span>
+        <h2>Customer Account</h2>
+        <p>Sign in to review event bookings, tickets and notification history.</p>
+        <span class="feature-tile-link">Customer login →</span>
+    </a>
+    <a class="feature-tile" href="/employee-login">
+        <span class="feature-tile-icon">♙</span>
+        <h2>Employee Portal</h2>
+        <p>Review booking records and use sample ticket check-in operations.</p>
+        <span class="feature-tile-link">Employee login →</span>
+    </a>
+</section>
+{% endblock %}

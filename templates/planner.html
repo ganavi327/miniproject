@@ -1,0 +1,46 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Event Planner" %}
+{% set page_description = "Plan a celebration with sample budget estimates, decoration themes, vendor ideas and an event timeline." %}
+{% block feature_content %}
+<section class="portal-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Planning + data science</p><h2>AI Event Planner</h2></div>
+        <span class="demo-label">Demo Predictions · illustrative sample data</span>
+    </div>
+    <div class="portal-grid planner-grid">
+        <form id="planner-form" class="portal-card portal-form">
+            <label>Event type
+                <select name="event_type">
+                    {% for name in events %}
+                    <option value="{{ name }}">{{ name }}</option>
+                    {% endfor %}
+                </select>
+            </label>
+            <div class="form-row">
+                <label>Expected guests<input name="guests" type="number" min="1" value="100" required></label>
+                <label>Budget (₹)<input name="budget" type="number" min="0" value="250000" required></label>
+            </div>
+            <label>Venue option
+                <select name="venue_option"><option>With Place</option><option>Without Place</option></select>
+            </label>
+            <label>Decoration style
+                <select name="theme">
+                    <option value="traditional">Traditional</option><option value="modern">Modern</option>
+                    <option value="floral">Floral</option><option value="minimal">Minimal</option>
+                </select>
+            </label>
+            <img id="theme-preview" class="theme-preview" src="{{ url_for('static', filename='images/themes/traditional.svg') }}" alt="Traditional decoration theme preview">
+            <label class="check-label"><input name="outdoor" type="checkbox" value="true"> Outdoor event</label>
+            <button class="primary-button" type="submit">Generate event plan</button>
+        </form>
+        <div id="planner-results" class="portal-card result-card">
+            <div class="empty-state"><span>✦</span><h3>Your plan will appear here</h3><p>Get a sample budget estimate, packages, vendors, menu ideas, weather note and timeline.</p></div>
+        </div>
+    </div>
+    <div class="feature-shortcuts">
+        <a class="secondary-button" href="/guests">Manage guests and checklist</a>
+        <a class="secondary-button" href="/menu">Plan the menu</a>
+        <a class="secondary-button" href="/invitations">Create invitations</a>
+    </div>
+</section>
+{% endblock %}

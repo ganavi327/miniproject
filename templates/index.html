@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Preravi | Event Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='preravi-ui-2') }}">
+</head>
+<body>
+    <header class="navbar">
+        <a class="brand" href="#top" aria-label="Preravi home">
+            <span class="brand-mark">P</span>
+            <span>Preravi</span>
+        </a>
+        <nav>
+            <a href="#events">Events</a>
+            <a href="/features">All Features</a>
+            <a href="#gallery">Gallery</a>
+            <a href="#contact">Contact</a>
+        </nav>
+        <div class="login-actions">
+            <a class="login-button" href="/login?role=customer">Customer Login</a>
+            <a class="employee-login-button" href="/login?role=employee">Employee</a>
+            <a class="employee-login-button" href="/login?role=admin">Admin</a>
+        </div>
+    </header>
+
+    <main id="top">
+        <section class="hero">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="eyebrow-mark">✦</span> Celebrations, beautifully planned</p>
+                <h1>We make every moment <span>unforgettable</span></h1>
+                <p class="hero-description">Bring your people together for a celebration that feels like you. Plan every thoughtful detail, all in one place.</p>
+                <div class="hero-actions">
+                    <a class="primary-button" href="/features">Explore event tools <span aria-hidden="true">→</span></a>
+                    <a class="hero-secondary" href="/concerts">Discover concerts <span aria-hidden="true">↗</span></a>
+                </div>
+                <div class="hero-highlights" aria-label="Preravi features">
+                    <span><i>01</i> Event planning</span>
+                    <span><i>02</i> Live concerts</span>
+                    <span><i>03</i> Guest experience</span>
+                </div>
+            </div>
+            <div class="hero-card" aria-label="Preravi celebration artwork">
+                <div class="hero-art">
+                    <span class="art-orbit art-orbit-one"></span>
+                    <span class="art-orbit art-orbit-two"></span>
+                    <span class="flower flower-one" aria-hidden="true">✿</span>
+                    <span class="flower flower-two" aria-hidden="true">✿</span>
+                    <div class="plate">
+                        <small>THE ART OF</small>
+                        <strong>celebrating</strong>
+                        <span>together</span>
+                    </div>
+                    <span class="hero-art-tag">MADE FOR YOUR MOMENT <b>✳</b></span>
+                </div>
+                <div class="hero-status">
+                    <span class="hero-status-icon" aria-hidden="true">✦</span>
+                    <div><strong>Moments that feel like you</strong><span>Thoughtful planning, from start to finish</span></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="value-strip" aria-label="Preravi services">
+            <div><span class="value-icon">✿</span><p><strong>Celebrate your way</strong><small>Personal event planning tools</small></p></div>
+            <div><span class="value-icon">♫</span><p><strong>Find your next show</strong><small>Concerts, artists and seat selection</small></p></div>
+            <div><span class="value-icon">♡</span><p><strong>Keep everyone close</strong><small>Guests, invitations and memories</small></p></div>
+        </section>
+
+        <section class="section" id="events">
+            <div class="section-heading">
+                <p class="eyebrow">Our services</p>
+                <h2>Choose Your Celebration</h2>
+            </div>
+            <div class="event-grid">
+                {% for name, details in events.items() %}
+                <article class="event-card" data-event="{{ name }}">
+                    <div class="event-icon">{{ ["♔", "☀", "✦", "◆", "♬"][loop.index0] }}</div>
+                    <h3>{{ name }}</h3>
+                    <p>{{ details }}</p>
+                    <button class="text-button" type="button" data-book-event="{{ name }}">Plan this event →</button>
+                </article>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="section gallery-section" id="gallery">
+            <div class="section-heading">
+                <p class="eyebrow">Gallery</p>
+                <h2>Moments We’ve Created</h2>
+            </div>
+            <div class="gallery-grid">
+                <div class="gallery-item gallery-one"><span>Elegant Decor</span></div>
+                <div class="gallery-item gallery-two"><span>Grand Venues</span></div>
+                <div class="gallery-item gallery-three"><span>Joyful Rituals</span></div>
+            </div>
+        </section>
+
+        <section class="section contact-section" id="contact">
+            <div class="contact-info">
+                <p class="eyebrow">Get in touch</p>
+                <h2>Let’s plan your perfect event</h2>
+                <p><strong>Location:</strong> Main Market, Your City</p>
+                <p><strong>Phone:</strong> +91 98765 43210</p>
+                <p><strong>Email:</strong> hello@preravi.com</p>
+                <div class="availability">Available for confirmed bookings</div>
+            </div>
+            <form id="contact-form" class="contact-form">
+                <input name="name" placeholder="Your name" required>
+                <input name="email" type="email" placeholder="Email address" required>
+                <input name="phone" placeholder="Phone number">
+                <textarea name="message" placeholder="Tell us about your event" required></textarea>
+                <button class="primary-button" type="submit">Send Enquiry</button>
+            </form>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="brand" href="#top"><span class="brand-mark">P</span><span>Preravi</span></a>
+        <span>Make room for moments worth remembering.</span>
+        <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <dialog id="booking-dialog">
+        <form id="booking-form" method="dialog">
+            <button class="dialog-close" type="button" onclick="closeBooking()" aria-label="Close">×</button>
+            <p class="eyebrow">Booking request</p>
+            <h2 id="booking-title">Plan your event</h2>
+            <input type="hidden" name="event_type" id="event-type">
+            <div class="form-row">
+                <input name="name" placeholder="Full name" required>
+                <input name="phone" placeholder="Phone number" required>
+            </div>
+            <input name="email" type="email" placeholder="Email address" value="{{ customer_email|e }}">
+            <select name="venue_option" id="venue-option" required>
+                <option value="">Select venue option</option>
+                <option value="With Place">With Place</option>
+                <option value="Without Place">Without Place</option>
+            </select>
+            <div class="form-row">
+                <input name="location" placeholder="City or location">
+                <input name="guests" type="number" min="1" placeholder="Number of guests">
+            </div>
+            <input name="date" type="date">
+            <button class="primary-button" type="submit">Confirm Booking</button>
+        </form>
+    </dialog>
+
+    <div id="toast" role="status"></div>
+    <script src="{{ url_for('static', filename='script.js', v='preravi-refresh-2') }}"></script>
+</body>
+</html>

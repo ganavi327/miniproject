@@ -1,0 +1,32 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Guest Management & Checklist" %}
+{% set page_description = "Keep your guest list organized, track RSVPs and manage event preparation tasks." %}
+{% block feature_content %}
+<section class="portal-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Event operations</p><h2>Guest list and preparation</h2></div>
+    </div>
+    <div class="portal-grid two-columns">
+        <div class="portal-card">
+            <h3>Guest list and RSVPs</h3>
+            <form id="guest-form" class="inline-form">
+                <input name="name" placeholder="Guest name" required>
+                <input name="email" type="email" placeholder="Email">
+                <input name="phone" placeholder="Phone">
+                <button class="secondary-button" type="submit">Add guest</button>
+            </form>
+            <div id="guest-list" class="data-list"></div>
+            <a class="text-button" href="/invitations">Create a guest invitation →</a>
+        </div>
+        <div class="portal-card">
+            <h3>Event checklist</h3>
+            <form id="checklist-form" class="inline-form">
+                <input name="task" placeholder="Add an arrangement task" required>
+                <button class="secondary-button" type="submit">Add task</button>
+            </form>
+            <div id="checklist-list" class="data-list"></div>
+            <p class="muted-copy">Planning timeline starters are available from the <a href="/planner">event planner</a>.</p>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Feedback & Sentiment" %}
+{% set page_description = "Collect event and concert feedback and review the sample sentiment classification." %}
+{% block feature_content %}
+<section class="portal-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Feedback analytics</p><h2>Reviews & sentiment</h2></div>
+        <span class="demo-label">Demo Predictions · TF-IDF + Naive Bayes sample model</span>
+    </div>
+    <div class="portal-grid two-columns">
+        <form id="review-form" class="portal-card portal-form">
+            <h3>Leave feedback</h3>
+            <label>For
+                <select name="module"><option>Event</option><option>Concert</option></select>
+            </label>
+            <label>Event or concert name<input name="subject" value="Preravi event"></label>
+            <label>Rating
+                <select name="rating"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+            </label>
+            <label>Your review<textarea name="comment" rows="3" required placeholder="Tell us what went well or what could improve"></textarea></label>
+            <button class="primary-button" type="submit">Analyze and save review</button>
+            <div id="sentiment-result" class="sentiment-result"></div>
+        </form>
+        <div class="portal-card"><h3>Recent feedback</h3><div id="review-list" class="data-list"></div></div>
+    </div>
+</section>
+{% endblock %}

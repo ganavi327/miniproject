@@ -1,0 +1,60 @@
+<header class="dashboard-topbar">
+    <button class="sidebar-toggle" id="dashboard-menu-toggle" type="button"
+        aria-label="Open navigation" aria-controls="dashboard-sidebar" aria-expanded="false">
+        <span aria-hidden="true">☰</span>
+    </button>
+    <div class="topbar-title">
+        <h1>{{ dashboard_heading }}</h1>
+        <p id="dashboard-date">Loading date…</p>
+    </div>
+    <label class="topbar-search">
+        <span aria-hidden="true">⌕</span>
+        <input id="dashboard-search" type="search" placeholder="Search bookings, events, vendors…" autocomplete="off">
+    </label>
+    <div class="topbar-actions">
+        <span class="topbar-live-pill" id="live-status-pill" title="Live booking stats auto-refresh">
+            <span class="topbar-live-dot" aria-hidden="true"></span>
+            Live
+        </span>
+        <details class="topbar-notif-wrap" id="topbar-notifications">
+            <summary class="notification-button" aria-label="Open notification centre">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
+                <span class="notif-badge" id="topbar-notif-count">0</span>
+            </summary>
+            <div class="notif-popover">
+                <div class="notif-popover-head">
+                    <span>Notification Centre</span>
+                    <a href="{% if current_user.role == 'admin' %}#notifications-admin{% elif current_user.role == 'employee' %}#employee-updates-section{% else %}#notifications{% endif %}" class="small">View all</a>
+                </div>
+                <div class="notif-popover-list" id="topbar-notif-list">
+                    <p class="small text-muted mb-0">Loading recent updates…</p>
+                </div>
+            </div>
+        </details>
+        <details class="topbar-profile">
+            <summary>
+                <span class="profile-avatar">{{ current_user.full_name[:1]|upper }}</span>
+                <span class="profile-label"><strong>{{ current_user.full_name|e }}</strong><small>{{ current_user.role|title }}</small></span>
+                <span class="profile-caret" aria-hidden="true">⌄</span>
+            </summary>
+            <div class="profile-popover">
+                <strong>{{ current_user.full_name|e }}</strong>
+                <small>{{ current_user.email|e }}</small>
+                {% if current_user.role == "customer" %}
+                <a href="/customer/dashboard#profile">My Profile</a>
+                <a href="/customer/dashboard#bookings">My Bookings</a>
+                {% elif current_user.role == "employee" %}
+                <a href="/employee/dashboard#employee-tasks">My Tasks</a>
+                {% else %}
+                <a href="/admin#accounts">Manage Accounts</a>
+                <a href="/admin/sms-history">SMS History Page</a>
+                {% endif %}
+                <a href="/features">All Features</a>
+                <form action="/logout" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit">Sign out</button>
+                </form>
+            </div>
+        </details>
+    </div>
+</header>

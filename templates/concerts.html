@@ -1,0 +1,49 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Concert Management" %}
+{% set page_description = "Explore artist profiles and concert details, choose a ticket category and seats, or join a sample waitlist." %}
+{% block feature_content %}
+<section class="portal-section concert-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Concert management</p><h2>Discover Live Music</h2></div>
+        <span class="demo-label">Demo Predictions · sample concert inventory</span>
+    </div>
+    <form id="concert-search" class="search-bar">
+        <input name="q" placeholder="Search artist, event, genre or city">
+        <select name="genre"><option value="">All genres</option><option>Indie</option><option>Electronic</option><option>Folk</option></select>
+        <input name="city" placeholder="City">
+        <button class="primary-button" type="submit">Search</button>
+    </form>
+    <form id="concert-recommendation-form" class="recommendation-form">
+        <span>Get a recommendation:</span>
+        <select name="genre"><option value="">Any genre</option><option>Indie</option><option>Electronic</option><option>Folk</option></select>
+        <input name="city" placeholder="Preferred city">
+        <button class="secondary-button" type="submit">Recommend concerts</button>
+    </form>
+    <div id="concert-recommendations" class="recommendation-results"></div>
+    <div id="concert-list" class="concert-grid"></div>
+    <div id="seat-panel" class="portal-card seat-panel" hidden></div>
+    <form id="waitlist-form" class="portal-card portal-form waitlist-form" hidden>
+        <h3>Join the last-minute ticket alert list</h3>
+        <input type="hidden" name="concert_id">
+        <div class="form-row">
+            <label>Name<input name="name" required></label>
+            <label>Email<input name="email" type="email" required></label>
+            <label>Phone<input name="phone"></label>
+        </div>
+        <button class="secondary-button" type="submit">Join waitlist</button>
+        <small>Booking SMS is sent through Twilio only with customer opt-in; waitlist alerts and email remain simulated.</small>
+    </form>
+    <form id="ticket-form" class="portal-card portal-form ticket-form" hidden>
+        <h3>Reserve seats</h3>
+        <input type="hidden" name="concert_id">
+        <div class="form-row">
+            <label>Name<input name="name" required></label>
+            <label>Email<input name="email" type="email" required></label>
+            <label>Ticket type<select name="category"><option>Normal</option><option>Premium</option><option>VIP</option></select></label>
+        </div>
+        <p id="ticket-selection-label">Choose seats above (up to 6 for group booking).</p>
+        <button class="primary-button" type="submit">Reserve tickets</button>
+    </form>
+    <div id="ticket-result" class="portal-card ticket-result" hidden></div>
+</section>
+{% endblock %}

@@ -1,0 +1,81 @@
+<aside class="dashboard-sidebar" id="dashboard-sidebar" aria-label="Main navigation">
+    <a class="sidebar-brand" href="/home">
+        <span class="brand-mark">P</span>
+        <span>PRERAVI<small>EVENT STUDIO</small></span>
+    </a>
+    <div class="sidebar-user">
+        <span class="sidebar-avatar">{{ current_user.full_name[:1]|upper }}</span>
+        <span><strong>{{ current_user.full_name|e }}</strong><small>{{ current_user.role|title }}</small></span>
+    </div>
+    <p class="sidebar-label">WORKSPACE</p>
+    <nav class="sidebar-links">
+        {% if current_user.role == "admin" %}
+        <a class="active" href="/admin"><span>⌂</span> Dashboard</a>
+        <a href="/admin#bookings"><span>▤</span> Bookings</a>
+        <a href="/admin#events"><span>✦</span> Events</a>
+        <a href="/admin#concert-management"><span>♫</span> Concerts</a>
+        <a href="/admin#reports"><span>▥</span> Analytics</a>
+        <a href="/admin#feedback"><span>★</span> Feedback</a>
+        <a href="/admin#vendors"><span>♧</span> Vendors & Expenses</a>
+        <a href="/admin#team-tasks"><span>✓</span> Team Assignments</a>
+        <a href="/admin#notifications-admin"><span>◉</span> Notifications</a>
+        <a href="/admin#sms-history"><span>✉</span> SMS History</a>
+        <a href="/admin#employee-activity"><span>◷</span> Employee Activity</a>
+        <a href="/admin#ticket-operations"><span>▣</span> QR Scanner</a>
+        {% elif current_user.role == "employee" %}
+        <a class="active" href="/employee/dashboard"><span>⌂</span> Dashboard</a>
+        <a href="/employee/dashboard#employee-tasks"><span>✓</span> Assigned Events & Tasks</a>
+        <a href="/employee/dashboard#employee-bookings-section"><span>▤</span> Booking Management</a>
+        <a href="/employee/dashboard#employee-customers-section"><span>♙</span> Customer Details</a>
+        <a href="/employee/dashboard#employee-vendors-section"><span>♧</span> Vendor Details</a>
+        <a href="/employee/dashboard#employee-updates-section"><span>◈</span> Event Updates</a>
+        <a href="/employee/dashboard#employee-scanner"><span>▣</span> QR Scanner</a>
+        <a href="/employee/dashboard#employee-expenses-section"><span>₹</span> Expense Tracker</a>
+        <a href="/employee/dashboard#employee-activity"><span>★</span> Feedback Management</a>
+        {% else %}
+        <a class="active" href="/customer/dashboard"><span>⌂</span> Dashboard</a>
+        <a href="/customer/dashboard#explore-events"><span>✦</span> Explore Events</a>
+        <a href="/concerts"><span>♫</span> Explore Concerts</a>
+        <a href="/customer/dashboard#bookings"><span>▤</span> My Bookings</a>
+        <a href="/customer/dashboard#tickets"><span>▣</span> My QR Tickets</a>
+        <a href="/planner"><span>✧</span> AI Event Planner</a>
+        <a href="/customer/dashboard#budget-calculator"><span>₹</span> Budget Calculator</a>
+        <a href="/customer/dashboard#wishlist"><span>♡</span> Wishlist</a>
+        <a href="/invitations"><span>✉</span> Digital Invitations</a>
+        <a href="/customer/dashboard#notifications"><span>◉</span> Notifications</a>
+        <a href="/customer/dashboard#loyalty-section"><span>★</span> Loyalty Points</a>
+        <a href="/customer/dashboard#profile"><span>♙</span> My Profile</a>
+        {% endif %}
+        <a href="/features"><span>⊞</span> All Features</a>
+    </nav>
+    <div class="sidebar-bottom">
+        <span>One place for every celebration</span>
+        <form action="/logout" method="post">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit">Sign out <span aria-hidden="true">↗</span></button>
+        </form>
+    </div>
+</aside>
+<button class="sidebar-backdrop" id="sidebar-backdrop" type="button" aria-label="Close navigation" hidden></button>
+
+<nav class="mobile-bottom-nav" aria-label="Quick mobile navigation">
+    {% if current_user.role == "admin" %}
+    <a class="active" href="/admin"><span>⌂</span><span>Home</span></a>
+    <a href="/admin#bookings"><span>▤</span><span>Bookings</span></a>
+    <a href="/admin#reports"><span>▥</span><span>Charts</span></a>
+    <a href="/admin#vendors"><span>♧</span><span>Vendors</span></a>
+    <button type="button" data-mobile-menu="true"><span>☰</span><span>Menu</span></button>
+    {% elif current_user.role == "employee" %}
+    <a class="active" href="/employee/dashboard"><span>⌂</span><span>Home</span></a>
+    <a href="/employee/dashboard#employee-tasks"><span>✓</span><span>Tasks</span></a>
+    <a href="/employee/dashboard#employee-bookings-section"><span>▤</span><span>Bookings</span></a>
+    <a href="/employee/dashboard#employee-scanner"><span>▣</span><span>QR Scan</span></a>
+    <button type="button" data-mobile-menu="true"><span>☰</span><span>Menu</span></button>
+    {% else %}
+    <a class="active" href="/customer/dashboard"><span>⌂</span><span>Home</span></a>
+    <a href="/customer/dashboard#explore-events"><span>✦</span><span>Events</span></a>
+    <a href="/concerts"><span>♫</span><span>Concerts</span></a>
+    <a href="/customer/dashboard#tickets"><span>▣</span><span>Tickets</span></a>
+    <button type="button" data-mobile-menu="true"><span>☰</span><span>Menu</span></button>
+    {% endif %}
+</nav>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Admin Dashboard | Preravi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='preravi-ui-2') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboards.css', v='preravi-ui-2') }}">
+</head>
+<body class="dashboard-page" data-dashboard="admin">
+    <div class="dashboard-layout">
+    {% include "dashboard_sidebar.html" %}
+    <div class="dashboard-main">
+    {% set dashboard_heading = "Admin Dashboard" %}
+    {% include "dashboard_topbar.html" %}
+    <main class="container dashboard-container">
+        <section class="dashboard-hero">
+            <div>
+                <p class="eyebrow">PRERAVI EXECUTIVE COMMAND CENTER</p>
+                <h1>Welcome Admin, {{ current_user.full_name|e }}</h1>
+                <p>Monitor live bookings, revenue analytics, team assignments, vendors, expenses and ticket operations in one place.</p>
+            </div>
+            <div class="hero-cta-group">
+                <a class="hero-cta-btn" href="#bookings">View Bookings</a>
+                <a class="hero-cta-btn secondary" href="#reports">Analytics & Charts</a>
+                <a class="hero-cta-btn secondary" href="#ticket-operations">QR Check-in</a>
+            </div>
+        </section>
+
+        <p class="alert alert-info">Revenue and predictions are estimates from demo records. Payment and email remain simulated. SMS status reflects Twilio/provider callbacks where configured.</p>
+
+        <section id="admin-metrics" class="row g-3 dashboard-metrics" aria-live="polite"></section>
+
+        <section class="dashboard-shortcuts" aria-label="Admin dashboard shortcuts">
+            <a class="shortcut-card" href="#bookings"><span aria-hidden="true">▤</span><strong>Recent Bookings</strong><small>Review & update event and concert bookings.</small></a>
+            <a class="shortcut-card" href="#events"><span aria-hidden="true">✦</span><strong>Manage Events</strong><small>Add, edit and organize celebration packages.</small></a>
+            <a class="shortcut-card" href="#concert-management"><span aria-hidden="true">♫</span><strong>Manage Concerts</strong><small>Update artists, venues, schedules and pricing.</small></a>
+            <a class="shortcut-card" href="#vendors"><span aria-hidden="true">♧</span><strong>Vendors & Expenses</strong><small>Track vendor quotes and event expenses.</small></a>
+            <a class="shortcut-card" href="#team-tasks"><span aria-hidden="true">✓</span><strong>Team Assignments</strong><small>Assign tasks and events to employees.</small></a>
+            <a class="shortcut-card" href="#accounts"><span aria-hidden="true">♙</span><strong>Accounts</strong><small>Manage customer and employee accounts.</small></a>
+            <a class="shortcut-card" href="#sms-history"><span aria-hidden="true">✉</span><strong>SMS Delivery Status</strong><small>Inspect Twilio delivery logs and status.</small></a>
+            <a class="shortcut-card" href="#reports"><span aria-hidden="true">▥</span><strong>Revenue & Trends</strong><small>Monthly bookings, revenue & sentiment charts.</small></a>
+        </section>
+
+        <section class="row g-4" id="reports">
+            <div class="col-xl-6"><div class="dashboard-panel h-100"><h2>Monthly Booking Chart</h2><canvas id="monthly-chart" aria-label="Monthly event booking chart"></canvas></div></div>
+            <div class="col-xl-6"><div class="dashboard-panel h-100"><h2>Revenue Analytics · Estimated</h2><canvas id="revenue-chart" aria-label="Estimated monthly revenue chart"></canvas></div></div>
+            <div class="col-xl-6"><div class="dashboard-panel h-100"><h2>Event vs Concert Comparison</h2><canvas id="comparison-chart" aria-label="Event and concert booking comparison"></canvas></div></div>
+            <div class="col-xl-6"><div class="dashboard-panel h-100"><h2>Popular Events</h2><canvas id="events-chart" aria-label="Event bookings chart"></canvas></div></div>
+            <div class="col-xl-6"><div class="dashboard-panel h-100"><h2>Concert Ticket Bookings</h2><canvas id="concerts-chart" aria-label="Concert ticket bookings chart"></canvas></div></div>
+            <div class="col-xl-6" id="feedback"><div class="dashboard-panel h-100"><h2>Customer Feedback Sentiment</h2><canvas id="sentiment-chart" aria-label="Feedback sentiment chart"></canvas></div></div>
+        </section>
+
+        <section class="row g-4">
+            <div class="col-xl-6">
+                <div class="dashboard-panel h-100" id="notifications-admin">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="mb-0">Notification Centre</h2>
+                        <span class="badge-status is-confirmed" id="admin-live-sync">Auto-updating</span>
+                    </div>
+                    <div id="admin-notifications" class="data-list"><p class="text-muted mb-0">Loading notifications…</p></div>
+                </div>
+            </div>
+            <div class="col-xl-6">
+                <div class="dashboard-panel h-100">
+                    <h2>Upcoming Event & Concert Countdowns</h2>
+                    <div id="admin-countdowns" class="data-list"><p class="text-muted mb-0">Loading upcoming schedule…</p></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="dashboard-panel">
+            <h2>Customer Feedback & Sentiment Analysis</h2>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>Customer</th><th>Event / Concert</th><th>Rating</th><th>Feedback</th><th>Sentiment</th><th>Date</th></tr></thead>
+                <tbody id="admin-reviews"><tr><td colspan="6">Loading feedback…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="bookings">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+                <div>
+                    <h2 class="mb-1">Customer bookings</h2>
+                    <p class="mb-0 text-muted">See who booked each event or concert and update booking status.</p>
+                </div>
+                <button id="refresh-bookings" class="btn btn-outline-dark" type="button">Refresh Live Stats</button>
+            </div>
+            <h3 class="h5 mt-4">Event bookings</h3>
+            <div class="table-responsive mb-4"><table class="table align-middle searchable-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Contact</th><th>Event</th><th>Date</th><th>Guests</th><th>Venue</th><th>Status</th><th>Booked</th></tr></thead>
+                <tbody id="admin-event-bookings"><tr><td colspan="9">Loading event bookings…</td></tr></tbody>
+            </table></div>
+            <h3 class="h5">Concert bookings</h3>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>ID</th><th>Customer</th><th>Contact</th><th>Concert</th><th>Date / time</th><th>Category / seats</th><th>Tickets</th><th>Total / payment</th><th>Status</th><th>Ticket code</th><th>Booked</th></tr></thead>
+                <tbody id="admin-concert-bookings"><tr><td colspan="11">Loading concert bookings…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="events">
+            <h2>Event catalogue</h2>
+            <form id="event-form" class="row g-2 mb-3">
+                <input type="hidden" name="id">
+                <div class="col-md-3"><input class="form-control" name="name" placeholder="Event name" required></div>
+                <div class="col-md-5"><input class="form-control" name="description" placeholder="Description" required></div>
+                <div class="col-md-2"><select class="form-select" name="image_path"><option value="/static/images/themes/traditional.svg">Traditional</option><option value="/static/images/themes/floral.svg">Floral</option><option value="/static/images/themes/modern.svg">Modern</option><option value="/static/images/themes/minimal.svg">Minimal</option></select></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Save event</button></div>
+            </form>
+            <div class="table-responsive"><table class="table align-middle searchable-table"><thead><tr><th>Event</th><th>Description</th><th>Theme image</th><th>Actions</th></tr></thead><tbody id="admin-events"></tbody></table></div>
+        </section>
+
+        <section class="dashboard-panel" id="concert-management">
+            <h2>Concerts and artist profiles</h2>
+            <form id="artist-form" class="row g-2 mb-3">
+                <input type="hidden" name="id">
+                <div class="col-md-3"><input class="form-control" name="name" placeholder="Artist name" required></div>
+                <div class="col-md-2"><input class="form-control" name="genre" placeholder="Genre" required></div>
+                <div class="col-md-4"><input class="form-control" name="bio" placeholder="Artist bio"></div>
+                <div class="col-md-1"><input class="form-control" name="popularity" type="number" min="0" max="100" value="50" aria-label="Demo popularity score"></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Save artist</button></div>
+            </form>
+            <div class="table-responsive mb-4"><table class="table align-middle searchable-table"><thead><tr><th>Artist</th><th>Genre</th><th>Bio</th><th>Demo popularity</th><th>Actions</th></tr></thead><tbody id="admin-artists"></tbody></table></div>
+            <form id="concert-form" class="row g-2 mb-3">
+                <input type="hidden" name="id">
+                <div class="col-md-3"><input class="form-control" name="title" placeholder="Concert title" required></div>
+                <div class="col-md-2"><input class="form-control" name="artist" placeholder="Artist" required></div>
+                <div class="col-md-2"><input class="form-control" name="genre" placeholder="Genre" required></div>
+                <div class="col-md-2"><input class="form-control" name="venue" placeholder="Venue" required></div>
+                <div class="col-md-1"><input class="form-control" name="city" placeholder="City" required></div>
+                <div class="col-md-2"><input class="form-control" name="artist_id" type="number" min="1" placeholder="Artist ID (optional)"></div>
+                <div class="col-md-2"><label class="form-label">Date<input class="form-control" name="event_date" type="date" required></label></div>
+                <div class="col-md-2"><label class="form-label">Time<input class="form-control" name="event_time" type="time" value="19:00" required></label></div>
+                <div class="col-md-2"><label class="form-label">Capacity<input class="form-control" name="capacity" type="number" min="1" value="300" required></label></div>
+                <div class="col-md-2"><label class="form-label">Base ticket price<input class="form-control" name="base_price" type="number" min="0" value="799" required></label></div>
+                <div class="col-md-2"><input class="form-control" name="description" placeholder="Concert details"></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Save concert</button></div>
+            </form>
+            <div class="table-responsive"><table class="table align-middle searchable-table"><thead><tr><th>Concert</th><th>Artist</th><th>When</th><th>Location</th><th>Capacity / base price</th><th>Actions</th></tr></thead><tbody id="admin-concerts"></tbody></table></div>
+        </section>
+
+        <section class="dashboard-panel" id="accounts">
+            <h2>Customer and employee accounts</h2>
+            <form id="user-form" class="row g-2 mb-3">
+                <input type="hidden" name="id">
+                <div class="col-md-2"><input class="form-control" name="full_name" placeholder="Full name" required></div>
+                <div class="col-md-3"><input class="form-control" name="email" type="email" placeholder="Email" required></div>
+                <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone" required></div>
+                <div class="col-md-2"><input class="form-control" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" placeholder="Password (12+ chars)"></div>
+                <div class="col-md-1"><select class="form-select" name="role"><option>customer</option><option>employee</option><option>admin</option></select></div>
+                <div class="col-md-1"><select class="form-select" name="status"><option>Active</option><option>Inactive</option></select></div>
+                <div class="col-md-1"><button class="btn btn-dark w-100" type="submit">Save</button></div>
+            </form>
+            <p class="form-text">A password of at least 12 characters is required for new accounts. Leave it blank when editing to keep the current password.</p>
+            <div class="table-responsive"><table class="table align-middle searchable-table"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="admin-users"></tbody></table></div>
+        </section>
+
+        <section class="dashboard-panel" id="sms-history">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="mb-0">SMS Delivery Status</h2>
+                <a class="btn btn-sm btn-outline-primary" href="/admin/sms-history">Open Full SMS Log</a>
+            </div>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>Created</th><th>Customer</th><th>Mobile</th><th>Purpose / booking</th><th>Provider status</th><th>Attempts</th><th>Message SID</th><th>Error</th><th>Delivery</th></tr></thead>
+                <tbody id="admin-sms-deliveries"><tr><td colspan="9">Loading SMS status…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="team-tasks">
+            <h2>Assign employee tasks and events</h2>
+            <form id="task-form" class="row g-2 mb-3">
+                <div class="col-md-3"><select class="form-select" name="employee_id" id="task-employee" required><option value="">Choose employee</option></select></div>
+                <div class="col-md-3"><select class="form-select" name="booking_id" id="task-booking"><option value="">No linked event booking</option></select></div>
+                <div class="col-md-3"><input class="form-control" name="title" maxlength="160" placeholder="Task title" required></div>
+                <div class="col-md-2"><input class="form-control" name="due_date" type="date"></div>
+                <div class="col-md-1"><button class="btn btn-dark w-100" type="submit">Assign</button></div>
+                <div class="col-12"><input class="form-control" name="description" maxlength="1000" placeholder="Task details"></div>
+            </form>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>Employee</th><th>Task / event</th><th>Due</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="admin-tasks"><tr><td colspan="5">Loading team tasks…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="vendors">
+            <h2>Vendor management</h2>
+            <form id="vendor-form" class="row g-2 mb-3">
+                <input type="hidden" name="id">
+                <div class="col-md-3"><input class="form-control" name="name" placeholder="Vendor name" required></div>
+                <div class="col-md-2"><input class="form-control" name="category" placeholder="Category (Decoration, Catering…)" required></div>
+                <div class="col-md-2"><input class="form-control" name="phone" placeholder="Phone"></div>
+                <div class="col-md-2"><input class="form-control" name="email" type="email" placeholder="Email"></div>
+                <div class="col-md-3"><input class="form-control" name="service_area" placeholder="Service area / specialties"></div>
+                <div class="col-md-2"><input class="form-control" name="rating" type="number" min="0" max="5" step="0.1" value="4.5" aria-label="Vendor rating"></div>
+                <div class="col-md-2"><input class="form-control" name="estimated_price" type="number" min="0" step="1" value="0" placeholder="Estimate ₹"></div>
+                <div class="col-md-6"><input class="form-control" name="notes" placeholder="Notes"></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Save vendor</button></div>
+            </form>
+            <div class="table-responsive mb-4"><table class="table align-middle searchable-table">
+                <thead><tr><th>Vendor</th><th>Category</th><th>Contact</th><th>Service area</th><th>Rating</th><th>Estimate</th><th>Actions</th></tr></thead>
+                <tbody id="admin-vendors"><tr><td colspan="7">Loading vendors…</td></tr></tbody>
+            </table></div>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-4 mb-3">
+                <h2 class="mb-0">Event expense tracker</h2>
+                <span class="badge-status" id="admin-expense-total">Total Spent: ₹0</span>
+            </div>
+            <form id="expense-form" class="row g-2 mb-3">
+                <div class="col-md-2"><input class="form-control" name="event_name" placeholder="Event name" required></div>
+                <div class="col-md-2"><select class="form-select" name="category" required><option value="">Category</option><option>Venue</option><option>Decoration</option><option>Catering</option><option>Photography</option><option>Transport</option><option>Other</option></select></div>
+                <div class="col-md-2"><input class="form-control" name="amount" type="number" min="0" step="0.01" placeholder="Amount ₹" required></div>
+                <div class="col-md-2"><input class="form-control" name="spent_on" type="date" required></div>
+                <div class="col-md-2"><select class="form-select" name="vendor_id" id="expense-vendor"><option value="">No vendor</option></select></div>
+                <div class="col-md-2"><button class="btn btn-dark w-100" type="submit">Add expense</button></div>
+                <div class="col-12"><input class="form-control" name="description" placeholder="Expense description"></div>
+            </form>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>Event</th><th>Category</th><th>Description</th><th>Vendor</th><th>Amount</th><th>Date</th><th>Added by</th><th></th></tr></thead>
+                <tbody id="admin-expenses"><tr><td colspan="8">Loading expenses…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="employee-activity">
+            <h2>Employee activity · verified ticket check-ins</h2>
+            <p class="employee-operation-note"><span id="active-employee-count">Loading staff…</span> · Activity is recorded when an employee checks in a concert ticket.</p>
+            <div class="table-responsive"><table class="table align-middle searchable-table">
+                <thead><tr><th>Employee</th><th>Concert</th><th>Ticket holder</th><th>Ticket code</th><th>Checked in</th></tr></thead>
+                <tbody id="admin-activity"><tr><td colspan="5">Loading activity…</td></tr></tbody>
+            </table></div>
+        </section>
+
+        <section class="dashboard-panel" id="ticket-operations">
+            <h2>QR Ticket Scanner & Operations</h2>
+            <div class="mb-3">
+                <button id="start-qr-scan" class="btn btn-outline-primary" type="button">Start QR camera scanner</button>
+                <p id="qr-scan-result" class="mt-2">Camera scan is optional; enter the ticket code below if camera access is unavailable.</p>
+                <video id="qr-video" playsinline muted hidden aria-label="QR ticket camera preview"></video>
+            </div>
+            <form id="checkin-form" class="row g-2 mb-3"><div class="col-sm-8"><input class="form-control" name="ticket_code" placeholder="Scan or enter ticket code" required></div><div class="col-sm-4"><button class="btn btn-dark w-100" type="submit">Check in ticket</button></div></form>
+            <form id="cancel-ticket-form" class="row g-2"><div class="col-sm-8"><input class="form-control" name="ticket_id" type="number" min="1" placeholder="Ticket record ID to cancel" required></div><div class="col-sm-4"><button class="btn btn-outline-danger w-100" type="submit">Cancel and alert waitlist</button></div></form>
+            <p id="operations-result" class="mt-3 mb-0"></p>
+        </section>
+
+        <p class="small text-muted">Email notices and payments are simulated. SMS delivery is not guaranteed by Twilio acceptance alone; delivery callbacks update this dashboard when configured.</p>
+    </main>
+    <div id="toast" role="status"></div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', filename='dashboard.js', v='preravi-ui-2') }}"></script>
+    </div>
+    </div>
+</body>
+</html>

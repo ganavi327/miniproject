@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/
+*.py[cod]
+event_manager.db
+android-app/local.properties
+android-app/.gradle/
+android-app/build/

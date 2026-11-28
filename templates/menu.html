@@ -1,0 +1,22 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Event Menu Planner" %}
+{% set page_description = "Choose sample menu items and save them to your event plan." %}
+{% block feature_content %}
+<section class="portal-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Catering preparation</p><h2>Customize a sample menu</h2></div>
+        <span class="demo-label">Suggestions only · confirm with your caterer</span>
+    </div>
+    <form id="menu-form" class="portal-card portal-form menu-planner-card">
+        <label>Event name<input name="event_name" value="My Event" required></label>
+        <div class="menu-options">
+            <label class="check-label"><input type="checkbox" name="menu" value="Welcome drinks" checked> Welcome drinks</label>
+            <label class="check-label"><input type="checkbox" name="menu" value="Seasonal starters" checked> Seasonal starters</label>
+            <label class="check-label"><input type="checkbox" name="menu" value="Regional main course" checked> Regional main course</label>
+            <label class="check-label"><input type="checkbox" name="menu" value="Dessert counter"> Dessert counter</label>
+            <label class="check-label"><input type="checkbox" name="menu" value="Kids menu"> Kids menu</label>
+        </div>
+        <button class="primary-button" type="submit">Save menu selection</button>
+    </form>
+</section>
+{% endblock %}

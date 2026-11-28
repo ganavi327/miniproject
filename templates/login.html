@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>Sign in | Preravi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='preravi-ui-2') }}">
+</head>
+<body class="login-page login-first-page">
+    <main class="login-shell">
+        <section class="login-showcase">
+            <a class="brand light-brand" href="/home"><span class="brand-mark">P</span><span>Preravi</span></a>
+            <div>
+                <p class="eyebrow">Plan. Celebrate. Experience.</p>
+                <h1>Welcome to Preravi</h1>
+                <p>One place for your events, concerts, bookings and tickets.</p>
+            </div>
+        </section>
+        <section class="login-card">
+            <p class="eyebrow">Secure account access</p>
+            <h2>Sign in</h2>
+            <p class="login-description">Choose your account type to continue to your dashboard.</p>
+            <form method="post" action="/login">
+                {{ form.hidden_tag() }}
+                {% if role_error %}<small class="form-error" role="alert">{{ role_error }}</small>{% endif %}
+                <label for="login-role">Account type
+                    <select id="login-role" name="role" required>
+                        <option value="customer" {% if selected_role == "customer" %}selected{% endif %}>Customer</option>
+                        <option value="employee" {% if selected_role == "employee" %}selected{% endif %}>Employee</option>
+                        <option value="admin" {% if selected_role == "admin" %}selected{% endif %}>Admin</option>
+                    </select>
+                </label>
+                <label>{{ form.email.label }}
+                    {{ form.email(type="email", autocomplete="username", placeholder="you@example.com", required=True) }}
+                    {% for error in form.email.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label>{{ form.password.label }}
+                    <span class="password-control">
+                        {{ form.password(id="login-password", autocomplete="current-password", required=True) }}
+                        <button class="password-toggle" type="button" data-toggle-password="login-password" aria-pressed="false">Show</button>
+                    </span>
+                    {% for error in form.password.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <button class="primary-button" type="submit">Sign in</button>
+            </form>
+            <div class="login-links">
+                <a class="secondary-button" href="/customer-register">Create customer account</a>
+                <a href="/forgot-password">Forgot password?</a>
+            </div>
+        </section>
+    </main>
+    <script src="{{ url_for('static', filename='auth.js') }}" defer></script>
+</body>
+</html>

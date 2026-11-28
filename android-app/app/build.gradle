@@ -1,0 +1,16 @@
+plugins {
+    id "com.android.application"
+}
+
+android {
+    namespace "com.preravi.mobile"
+    compileSdk 37
+
+    defaultConfig {
+        applicationId "com.preravi.mobile"
+        minSdk 23
+        targetSdk 36
+        versionCode 1
+        versionName "1.0"
+    }
+}

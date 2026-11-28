@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Customer Account | Preravi</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='preravi-ui-2') }}">
+</head>
+<body class="login-page">
+    <main class="login-shell">
+        <section class="login-showcase customer-showcase">
+            <a class="brand light-brand" href="/"><span class="brand-mark">P</span><span>Preravi</span></a>
+            <div><p class="eyebrow">Customer account</p><h1>Plan your next celebration.</h1></div>
+        </section>
+        <section class="login-card">
+            <a class="back-link" href="/customer-login">Back to customer login</a>
+            <p class="eyebrow">Create Account</p>
+            <h2>Join Preravi</h2>
+            <p class="login-description">Use a unique password with at least 12 characters.</p>
+            <form id="customer-register-form" method="post">
+                {{ form.hidden_tag() }}
+                <label>{{ form.full_name.label }}
+                    {{ form.full_name(autocomplete="name", required=True) }}
+                    {% for error in form.full_name.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label>{{ form.email.label }}
+                    {{ form.email(type="email", autocomplete="email", required=True) }}
+                    {% for error in form.email.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label>{{ form.phone.label }}
+                    {{ form.phone(autocomplete="tel", required=True) }}
+                    {% for error in form.phone.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label class="form-check">
+                    {{ form.sms_consent(class="form-check-input") }}
+                    <span class="form-check-label">{{ form.sms_consent.label.text }}</span>
+                </label>
+                <label>{{ form.password.label }}
+                    {{ form.password(autocomplete="new-password", minlength="12", required=True) }}
+                    {% for error in form.password.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <label>{{ form.confirm_password.label }}
+                    {{ form.confirm_password(autocomplete="new-password", minlength="12", required=True) }}
+                    {% for error in form.confirm_password.errors %}<small class="form-error">{{ error }}</small>{% endfor %}
+                </label>
+                <button class="primary-button" type="submit">Create secure account</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

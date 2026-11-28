@@ -1,0 +1,23 @@
+{% extends "feature_base.html" %}
+{% set page_title = "Digital Invitations" %}
+{% set page_description = "Create a downloadable invitation preview and open share drafts for your guests." %}
+{% block feature_content %}
+<section class="portal-section">
+    <div class="portal-section-heading">
+        <div><p class="eyebrow">Guest communications</p><h2>Create a digital invitation</h2></div>
+        <span class="demo-label">Share drafts open in your configured apps</span>
+    </div>
+    <div class="portal-grid two-columns">
+        <form id="invitation-form" class="portal-card portal-form">
+            <label>Invitation title<input name="title" value="You're invited" required></label>
+            <label>Event name<input name="event_name" value="our celebration" required></label>
+            <label>Event date<input name="date" type="date"></label>
+            <button class="primary-button" type="submit">Create invitation</button>
+            <small>Preravi creates a local preview; it does not send SMS, email, or WhatsApp messages.</small>
+        </form>
+        <div id="invitation-result" class="portal-card share-links">
+            <div class="empty-state"><span>✦</span><h3>Your invitation will appear here</h3><p>Generate a preview, download it, or open a draft in your sharing app.</p></div>
+        </div>
+    </div>
+</section>
+{% endblock %}
